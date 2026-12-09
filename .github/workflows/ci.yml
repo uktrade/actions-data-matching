@@ -28,10 +28,16 @@ jobs:
     permissions:
       contents: read
 
+  test-rust-dynamic-version:
+    uses: ./.github/workflows/test-rust-dynamic-version.yml
+    permissions:
+      contents: read
+
   ci-success:
     needs:
       - format-and-lint
       - test-setup-toolchain
+      - test-rust-dynamic-version
     runs-on: ubuntu-latest
     permissions:
       contents: read
