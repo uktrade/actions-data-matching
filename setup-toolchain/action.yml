@@ -18,6 +18,19 @@ inputs:
     description: Whether to install bun
     required: false
     default: "false"
+  persist-credentials:
+    description: Whether to leave the GitHub token in the local Git config so later steps can push
+    required: false
+    default: "false"
+  enable-cache:
+    description: Whether to use the GitHub Actions cache for uv ("true", "false" or "auto")
+    required: false
+    default: "true"
+
+outputs:
+  cache-hit:
+    description: Whether the uv cache was restored. Empty when caching is disabled.
+    value: ${{ steps.setup-uv.outputs.cache-hit }}
 
 runs:
   using: composite
@@ -25,11 +38,13 @@ runs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: ${{ inputs.fetch-depth }}
+        persist-credentials: ${{ inputs.persist-credentials }}
 
     - name: Install uv and Python
+      id: setup-uv
       uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
       with:
-        enable-cache: true
+        enable-cache: ${{ inputs.enable-cache }}
         cache-dependency-glob: "uv.lock"
         python-version: ${{ inputs.python-version }}
 

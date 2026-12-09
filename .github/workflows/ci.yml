@@ -20,7 +20,7 @@ jobs:
         shell: bash
 
       - name: Check workflow files
-        run: ${{ steps.get_actionlint.outputs.executable }}
+        run: ${{ steps.get_actionlint.outputs.executable }} .github/workflows/*.yml
         shell: bash
 
   test-setup-toolchain:

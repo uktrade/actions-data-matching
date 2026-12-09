@@ -18,17 +18,39 @@ jobs:
           - name: defaults
             install-just: "true"
             install-bun: "false"
+            persist-credentials: "false"
+            enable-cache: "true"
             expect-just: "true"
             expect-bun: "false"
 
           - name: bun-enabled
             install-just: "false"
             install-bun: "true"
+            persist-credentials: "false"
+            enable-cache: "true"
             expect-just: "false"
             expect-bun: "true"
 
+          - name: cd-hardened
+            install-just: "true"
+            install-bun: "false"
+            persist-credentials: "false"
+            enable-cache: "false"
+            expect-just: "true"
+            expect-bun: "false"
+
+          - name: credentials-persisted
+            install-just: "true"
+            install-bun: "false"
+            persist-credentials: "true"
+            enable-cache: "true"
+            expect-just: "true"
+            expect-bun: "false"
+
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # setup-uv enables caching of uv.lock; provide the smallest
       # possible fixture and make uv create its cache after install.
@@ -36,10 +58,13 @@ jobs:
         run: touch uv.lock
 
       - name: Run action
+        id: action
         uses: ./setup-toolchain
         with:
           install-just: ${{ matrix.install-just }}
           install-bun: ${{ matrix.install-bun }}
+          persist-credentials: ${{ matrix.persist-credentials }}
+          enable-cache: ${{ matrix.enable-cache }}
 
       - name: Populate uv cache
         run: uv venv
@@ -66,3 +91,27 @@ jobs:
         if: ${{ matrix.expect-bun == 'false' }}
         run: |
           ! command -v bun
+
+      # setup-uv only sets cache-hit when it attempts a restore.
+      - name: Verify uv cache enabled
+        if: ${{ matrix.enable-cache == 'true' }}
+        env:
+          CACHE_HIT: ${{ steps.action.outputs.cache-hit }}
+        run: test -n "$CACHE_HIT"
+
+      - name: Verify uv cache disabled
+        if: ${{ matrix.enable-cache == 'false' }}
+        env:
+          CACHE_HIT: ${{ steps.action.outputs.cache-hit }}
+        run: test -z "$CACHE_HIT"
+
+      # act copies the local working tree instead of running checkout,
+      # so there is no Git config to inspect.
+      - name: Verify credentials persisted
+        if: ${{ matrix.persist-credentials == 'true' && !env.ACT }}
+        run: git config --get-regexp '^http\..*\.extraheader$'
+
+      - name: Verify credentials not persisted
+        if: ${{ matrix.persist-credentials == 'false' && !env.ACT }}
+        run: |
+          ! git config --get-regexp '^http\..*\.extraheader$'

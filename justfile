@@ -8,7 +8,7 @@ default:
 
 # Reformat and lint
 format:
-    actionlint
+    actionlint .github/workflows/*.yml
 
 # Run tests
 test:
