@@ -25,7 +25,7 @@ inputs:
   enable-cache:
     description: Whether to use the GitHub Actions cache for uv ("true", "false" or "auto")
     required: false
-    default: "true"
+    default: "false"
 
 outputs:
   cache-hit:

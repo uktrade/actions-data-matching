@@ -11,26 +11,6 @@ Composite action that checks out the repository and installs [uv](https://docs.a
     install-bun: "true"
 ```
 
-### In CD and release workflows
-
-Turn off the uv cache so a release can't restore a cache that an earlier, less trusted run created. Credentials aren't saved unless you ask for them.
-
-```yaml
-- uses: uktrade/actions-data-matching/setup-toolchain@<commit-sha>  # vX.Y.Z
-  with:
-    enable-cache: "false"
-```
-
-### Pushing from later steps
-
-The GitHub token isn't saved in the local Git config by default. If a later step runs `git push`, opt in:
-
-```yaml
-- uses: uktrade/actions-data-matching/setup-toolchain@<commit-sha>  # vX.Y.Z
-  with:
-    persist-credentials: "true"
-```
-
 ## Inputs
 
 | Name                  | Description                                                                 | Default |
@@ -40,7 +20,7 @@ The GitHub token isn't saved in the local Git config by default. If a later step
 | `install-just`        | Whether to install `just`                                                   | `true`  |
 | `install-bun`         | Whether to install `bun`                                                    | `false` |
 | `persist-credentials` | Whether to leave the GitHub token in the local Git config for later steps   | `false` |
-| `enable-cache`        | Whether to use the GitHub Actions cache for uv: `true`, `false` or `auto`¹  | `true`  |
+| `enable-cache`        | Whether to use the GitHub Actions cache for uv: `true`, `false` or `auto`¹  | `false` |
 
 ¹ `auto` is [setup-uv's own default](https://github.com/astral-sh/setup-uv#enable-caching). It turns the cache on for GitHub-hosted runners, except for release, tag push, `pull_request_target` and `workflow_run` events.
 

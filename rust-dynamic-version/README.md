@@ -36,8 +36,6 @@ The action strips an optional `v` or `V` prefix and then requires `X.Y.Z`, `X.Y.
 | `v1.2.3rc4`  | `1.2.3-rc.4`  |
 | `1.2.3.dev5` | `1.2.3-dev.5` |
 
-Tag names aren't code-reviewed, so the action refuses any other version before using it. It also fails if the rewritten `Cargo.toml` doesn't contain the expected version.
-
 ## Inputs
 
 | Name            | Description          | Default            |
