@@ -1,0 +1,88 @@
+name: Test rust-dynamic-version action
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  test-rust-dynamic-version:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: release
+            version: v1.2.3
+            expect-success: "true"
+            expect-version: 1.2.3
+
+          - name: release-candidate
+            version: v1.2.3rc4
+            expect-success: "true"
+            expect-version: 1.2.3-rc.4
+
+          - name: dev
+            version: 1.2.3.dev5
+            expect-success: "true"
+            expect-version: 1.2.3-dev.5
+
+          - name: invalid-version
+            version: "1.2"
+            expect-success: "false"
+
+          - name: sed-injection
+            version: '1.2.3/;e touch /tmp/rust-dynamic-version-pwned;#'
+            expect-success: "false"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Keep a pristine copy so failure cases can check the fixture is untouched.
+      - name: Create Cargo.toml fixture
+        run: |
+          cat > "$RUNNER_TEMP/Cargo.toml.orig" <<'TOML'
+          [package]
+          name = "fixture"
+          version = "0.0.0"  # dynamic version via CD
+          edition = "2021"
+
+          [dependencies]
+          serde = { version = "1.0.0" }
+          TOML
+          cp "$RUNNER_TEMP/Cargo.toml.orig" "$RUNNER_TEMP/Cargo.toml"
+
+      - name: Run action
+        id: action
+        continue-on-error: true
+        uses: ./rust-dynamic-version
+        with:
+          version: ${{ matrix.version }}
+          manifest-path: ${{ runner.temp }}/Cargo.toml
+
+      - name: Verify version not executed
+        run: |
+          ! test -e /tmp/rust-dynamic-version-pwned
+
+      - name: Verify action succeeded
+        if: ${{ matrix.expect-success == 'true' }}
+        env:
+          OUTCOME: ${{ steps.action.outcome }}
+          EXPECTED: ${{ matrix.expect-version }}
+        run: |
+          test "$OUTCOME" = success
+          grep -Fx "version = \"$EXPECTED\"  # dynamic version via CD" "$RUNNER_TEMP/Cargo.toml"
+          grep -Fx 'serde = { version = "1.0.0" }' "$RUNNER_TEMP/Cargo.toml"
+
+      - name: Verify action failed
+        if: ${{ matrix.expect-success == 'false' }}
+        env:
+          OUTCOME: ${{ steps.action.outcome }}
+        run: |
+          test "$OUTCOME" = failure
+          cmp "$RUNNER_TEMP/Cargo.toml.orig" "$RUNNER_TEMP/Cargo.toml"

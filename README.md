@@ -2,17 +2,21 @@
 
 Reusable GitHub Actions, composite actions and workflows maintained by the data-matching-service team.
 
-See each Action for guidance on using them.
+| Action | Description |
+| ------ | ----------- |
+| [`setup-toolchain`](setup-toolchain/README.md) | Check out the repository and install uv with Python, plus optionally `just` and `bun` |
+| [`rust-dynamic-version`](rust-dynamic-version/README.md) | Set the Cargo package version from a Git tag for maturin builds |
+
+See each action's README for guidance on using it.
 
 ## Using actions
 
-Point any GitHub Action step to the directory that contains `actions.yml`.
+Point any GitHub Actions step to the directory that contains `action.yml`.
 
 We strongly recommend [pinning the commit hash to avoid supply chain attacks](https://codeql.github.com/codeql-query-help/actions/actions-unpinned-tag/).
 
 ```yml
-- name: Notify PR creator
-  if: github.event_name == 'pull_request'
+- name: Set up toolchain
   uses: uktrade/actions-data-matching/setup-toolchain@391834c3900a1a071dc57d35f6e13c0e5acbe1c0  # v0.4.0
 ```
 
@@ -49,4 +53,4 @@ See [matchbox#395](https://github.com/uktrade/matchbox/pull/395) for an example 
 
 ## Releasing
 
-Use the [GitHub releases feature](https://github.com/uktrade/actions/releases/new) to cut a new release.
+Use the [GitHub releases feature](https://github.com/uktrade/actions-data-matching/releases/new) to cut a new release.
