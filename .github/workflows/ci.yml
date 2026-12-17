@@ -6,6 +6,7 @@ on:
 
 jobs:
   format-and-lint:
+    name: Format and lint workflows
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -24,16 +25,19 @@ jobs:
         shell: bash
 
   test-setup-toolchain:
+    name: Test setup-toolchain action
     uses: ./.github/workflows/test-setup-toolchain.yml
     permissions:
       contents: read
 
   test-rust-dynamic-version:
+    name: Test rust-dynamic-version action
     uses: ./.github/workflows/test-rust-dynamic-version.yml
     permissions:
       contents: read
 
   ci-success:
+    name: ci-success
     needs:
       - format-and-lint
       - test-setup-toolchain
